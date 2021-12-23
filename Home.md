@@ -1,4 +1,4 @@
-# Add support to LLVM 12
+# Add support for LLVM 12
 
 ## Simple Backend
 ```
@@ -120,3 +120,60 @@ Testing Time: 1.58s
 ```
 
 All worked ok just out of the box
+
+# Add support for LLVM 13
+
+ATM it fails...
+
+```
+➜  build git:(master) ✗ cmake -G Ninja -DQSYM_BACKEND=OFF -DZ3_TRUST_SYSTEM_VERSION=ON  ../
+-- Found LibXml2: /usr/lib/x86_64-linux-gnu/libxml2.so (found version "2.9.10") 
+-- Found LLVM 13.0.1
+-- Using LLVMConfig.cmake from /usr/lib/llvm-13/cmake
+CMake Warning at CMakeLists.txt:81 (message):
+  The software has been developed for LLVM 8 through 11; it is unlikely to
+  work with other versions!
+
+
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/alberto/symcc/build
+➜  build git:(master) ✗ ninja
+[1/9] Performing configure step for 'SymRuntime'
+-- Could NOT find Z3 (missing: Z3_DIR)
+-- Configuring done
+-- Generating done
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    LLVM_DIR
+
+
+-- Build files have been written to: /home/alberto/symcc/build/SymRuntime-prefix/src/SymRuntime-build
+[2/9] Performing build step for 'SymRuntime'
+ninja: no work to do.
+[6/9] Building CXX object CMakeFiles/Symbolize.dir/compiler/Main.cpp.o
+FAILED: CMakeFiles/Symbolize.dir/compiler/Main.cpp.o 
+/usr/bin/c++  -DSymbolize_EXPORTS -isystem /usr/lib/llvm-13/include -std=c++17 -Wredundant-decls -Wcast-align -Wmissing-include-dirs -Wswitch-default -Wextra -Wall -Winvalid-pch -Wredundant-decls -Wformat=2 -Wmissing-format-attribute -Wformat-nonliteral -Werror -fPIC   -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -MD -MT CMakeFiles/Symbolize.dir/compiler/Main.cpp.o -MF CMakeFiles/Symbolize.dir/compiler/Main.cpp.o.d -o CMakeFiles/Symbolize.dir/compiler/Main.cpp.o -c ../compiler/Main.cpp
+../compiler/Main.cpp: In function ‘void addSymbolizePass(const llvm::PassManagerBuilder&, llvm::legacy::PassManagerBase&)’:
+../compiler/Main.cpp:27:10: error: cannot convert ‘SymbolizePass*’ to ‘llvm::Pass*’
+   27 |   PM.add(new SymbolizePass());
+      |          ^~~~~~~~~~~~~~~~~~~
+      |          |
+      |          SymbolizePass*
+In file included from ../compiler/Main.cpp:15:
+/usr/include/llvm-13/llvm/IR/LegacyPassManager.h:48:26: note:   initializing argument 1 of ‘virtual void llvm::legacy::PassManagerBase::add(llvm::Pass*)’
+   48 |   virtual void add(Pass *P) = 0;
+      |                    ~~~~~~^
+In file included from /usr/include/llvm-13/llvm/Pass.h:338,
+                 from /usr/include/llvm-13/llvm/IR/LegacyPassManager.h:19,
+                 from ../compiler/Main.cpp:15:
+/usr/include/llvm-13/llvm/PassSupport.h: In instantiation of ‘llvm::RegisterPass<passName>::RegisterPass(llvm::StringRef, llvm::StringRef, bool, bool) [with passName = SymbolizePass]’:
+../compiler/Main.cpp:31:77:   required from here
+/usr/include/llvm-13/llvm/PassSupport.h:98:33: error: ‘ID’ is not a member of ‘SymbolizePass’
+   98 |       : PassInfo(Name, PassArg, &passName::ID,
+      |                                 ^~~~~~~~~~~~~
+[8/9] Building CXX object CMakeFiles/Symbolize.dir/compiler/Pass.cpp.o
+ninja: build stopped: subcommand failed.
+➜  build git:(master) ✗
+```
